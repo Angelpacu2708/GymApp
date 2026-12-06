@@ -1,0 +1,5 @@
+# Datos personales: nunca subirlos (el repositorio se publica con GitHub Pages)
+*.xlsx
+mis-datos-excel.json
+mis-entrenos-copia-*.json
+__pycache__/
