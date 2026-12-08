@@ -1,6 +1,6 @@
 // Guarda la app en caché para que funcione sin conexión (en el gimnasio puede no haber cobertura).
 // Sube el número de versión cada vez que cambies algún archivo.
-const CACHE_NAME = 'mis-entrenos-v1';
+const CACHE_NAME = 'mis-entrenos-v2';
 const CACHED_FILES = [
   './',
   './index.html',

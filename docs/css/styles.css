@@ -295,3 +295,4 @@ dialog#sheet::backdrop { background: rgba(10, 8, 6, 0.45); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.notice { padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }

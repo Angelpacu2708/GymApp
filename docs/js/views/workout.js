@@ -3,6 +3,7 @@ import { oApp, fnPersist, fnGetActiveRoutine, fnFindExercise, fnGetExerciseName 
 import { fnRender } from '../router.js';
 import {
   fnGetWeekStart, fnGetWeekSessions, fnGetDoneDayIds, fnSuggestDay, fnCreateDraftFromDay, fnCreateFreeDraft,
+  fnShouldMoveDraftToToday,
 } from '../training.js';
 import { fnGetTodayISO, fnFormatShortDate, fnFormatCount, fnEscapeHtml } from '../utils/format.js';
 import { ICON_CHECK } from '../utils/icons.js';
@@ -10,7 +11,10 @@ import { fnRenderPageHead, fnFormatTarget } from './shared.js';
 import { fnRenderDraftEditor } from './workoutEditor.js';
 
 export function fnRenderWorkoutView() {
-  if (oApp.state.draft) return fnRenderDraftEditor(oApp.state.draft);
+  if (oApp.state.draft) {
+    fnMoveStaleDraftToToday(oApp.state.draft);
+    return fnRenderDraftEditor(oApp.state.draft);
+  }
   const sWeekStart = fnGetWeekStart(fnGetTodayISO());
   const aWeekSessions = fnGetWeekSessions(oApp.state.sessions, sWeekStart);
   const sHead = fnRenderPageHead('Entreno', `Semana del ${fnFormatShortDate(sWeekStart)} · ${fnFormatSessionCount(aWeekSessions.length)}`);
@@ -19,6 +23,13 @@ export function fnRenderWorkoutView() {
   const oDoneDayIds = fnGetDoneDayIds(aWeekSessions, oRoutine.id);
   const oSelectedDay = oRoutine.days.find((oDay) => oDay.id === oApp.selectedDayId) || fnSuggestDay(oRoutine, oDoneDayIds);
   return sHead + fnRenderDayPicker(oRoutine, oDoneDayIds, oSelectedDay) + fnRenderDayPreview(oSelectedDay);
+}
+
+function fnMoveStaleDraftToToday(oDraft) {
+  const sToday = fnGetTodayISO();
+  if (!fnShouldMoveDraftToToday(oDraft, sToday)) return;
+  oDraft.date = sToday;
+  fnPersist();
 }
 
 function fnFormatSessionCount(iCount) {

@@ -131,6 +131,15 @@ export function fnCreateDraftFromSession(oSession) {
   };
 }
 
+// Entreno nuevo empezado un día anterior (las sesiones en edición conservan su fecha)
+export const fnIsDraftFromEarlierDay = (oDraft, sToday) => !oDraft.sessionId && oDraft.date < sToday;
+export const fnHasLoggedSets = (oDraft) => oDraft.entries.some((oEntry) => oEntry.sets.some((oSet) => oSet.reps != null));
+
+// Un borrador que se dejó abierto sin apuntar nada pasa a hoy, salvo que la fecha se eligiera a mano
+export function fnShouldMoveDraftToToday(oDraft, sToday) {
+  return fnIsDraftFromEarlierDay(oDraft, sToday) && !oDraft.dateIsManual && !fnHasLoggedSets(oDraft);
+}
+
 // Solo se guardan las series con repeticiones (o segundos) apuntadas
 export function fnDraftToSession(oDraft, sSessionId, sCreated) {
   const aEntries = oDraft.entries

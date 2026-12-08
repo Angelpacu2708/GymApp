@@ -2,9 +2,11 @@
 import { fnCreateId } from '../store.js';
 import { oApp, fnPersist, fnFindExercise, fnGetExerciseName } from '../appState.js';
 import { fnRender, fnGoToView } from '../router.js';
-import { fnFindLastEntry, fnFindSlot, fnCreateDraftEntry, fnDraftToSession } from '../training.js';
+import { fnFindLastEntry, fnFindSlot, fnCreateDraftEntry, fnDraftToSession, fnIsDraftFromEarlierDay } from '../training.js';
 import { fnOpenExercisePicker } from '../exercisePicker.js';
-import { fnFormatShortDate, fnFormatNumberInput, fnParseOptionalNumber, fnEscapeHtml } from '../utils/format.js';
+import {
+  fnFormatShortDate, fnFormatShortDayLabel, fnFormatNumberInput, fnParseOptionalNumber, fnGetTodayISO, fnEscapeHtml,
+} from '../utils/format.js';
 import { ICON_CHECK, ICON_MINUS, ICON_PLUS } from '../utils/icons.js';
 import { fnShowToast } from '../utils/toast.js';
 import { fnFormatTarget, fnFormatSetsSummary, fnGetRepsUnit, fnGetWeightLabel } from './shared.js';
@@ -21,6 +23,7 @@ export function fnRenderDraftEditor(oDraft) {
       <h1>${fnEscapeHtml(oDraft.dayName)}</h1>
       <label class="date-field"><span class="muted small">Fecha</span>
         <input type="date" data-change="draft-date" value="${fnEscapeHtml(oDraft.date)}" required></label>
+      ${fnRenderEarlierDayNotice(oDraft)}
     </header>
     ${sEntries}
     <div class="add-row"><button class="btn ghost wide" data-action="draft-add-exercise">${ICON_PLUS}Añadir ejercicio</button></div>
@@ -32,6 +35,14 @@ export function fnRenderDraftEditor(oDraft) {
         <button class="btn danger wide" data-action="draft-discard">${bIsEditing ? 'Cancelar edición' : 'Descartar entreno'}</button>
       </div>
     </section>`;
+}
+
+// Aviso si el entreno se empezó otro día (y no se eligió esa fecha a mano)
+function fnRenderEarlierDayNotice(oDraft) {
+  if (oDraft.dateIsManual || !fnIsDraftFromEarlierDay(oDraft, fnGetTodayISO())) return '';
+  return `
+    <p class="notice small">Este entreno se empezó el ${fnEscapeHtml(fnFormatShortDayLabel(oDraft.date).toLowerCase())}.
+      <button class="link small" data-action="draft-date-today">Pasar a hoy</button></p>`;
 }
 
 function fnRenderEntry(oDraft, oEntry, iEntry) {
@@ -203,6 +214,10 @@ export const oWorkoutEditorActions = {
     oDraft.entries.push(fnCreateDraftEntry(sExerciseId, NEW_ENTRY_SET_COUNT, oApp.state.sessions, oDraft.date));
     fnSaveAndRender();
   }),
+  'draft-date-today': () => {
+    fnGetDraft().date = fnGetTodayISO();
+    fnSaveAndRender();
+  },
   'draft-save': fnSaveDraft,
   'draft-discard': fnDiscardDraft,
 };
@@ -227,7 +242,7 @@ export const oWorkoutEditorInputs = {
 export const oWorkoutEditorChanges = {
   'draft-date': (elField) => {
     if (!elField.value) return;
-    fnGetDraft().date = elField.value;
+    Object.assign(fnGetDraft(), { date: elField.value, dateIsManual: true });
     fnSaveAndRender();
   },
 };
